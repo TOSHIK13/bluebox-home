@@ -3,12 +3,14 @@
 #   powershell -File scripts/merge-pr.ps1 -Pr 12                 # gate -> merge -> next patch release
 #   powershell -File scripts/merge-pr.ps1 -Pr 12 -Bump minor
 #   powershell -File scripts/merge-pr.ps1 -Pr 12 -NoRelease      # merge only
+#   powershell -File scripts/merge-pr.ps1 -Pr 12 -CheckOnly      # gate only, nothing merged
 # Green = a receipt %LOCALAPPDATA%\BlueBox\home-verify\<sha>.ok (full verify.ps1 on a clean tree at that commit) or, without one,
 # verify.ps1 in a temporary worktree at the PR HEAD. Exit: 0 merged (and released), 1 gate/merge/release failed, 2 environment problem.
 param(
     [Parameter(Mandatory)][int]$Pr,
     [ValidateSet('patch', 'minor', 'major')][string]$Bump = 'patch',
-    [switch]$NoRelease
+    [switch]$NoRelease,
+    [switch]$CheckOnly   # only the gate (steps 1-2), no merge
 )
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -43,6 +45,8 @@ if (Test-Path $receipt) {
     if ($vrc -eq 2) { Write-Host 'verify: ПРОБЛЕМА ОКРУЖЕНИЯ — не сливаю.'; exit 2 }
     if ($vrc -ne 0) { Write-Host "verify красный для PR #$Pr — не сливаю."; exit 1 }
 }
+
+if ($CheckOnly) { Write-Host "Гейт PR #$Pr пройден ($($sha.Substring(0, 10))), -CheckOnly: не сливаю."; exit 0 }
 
 # 3) merge exactly the tested commit; --repo keeps gh away from local branches/worktrees
 & gh pr merge $Pr --repo $repoSlug --merge --delete-branch --match-head-commit $sha
