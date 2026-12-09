@@ -1,0 +1,54 @@
+# «Кнопки пульта» (docs/remote-keys.md, этап 1): распознавание без сервиса и с ним, обучение. Только эмулятор.
+# Предусловие: `tv.ps1 install-home`. Сценарий сам выключает сервис в начале и включает его во второй половине.
+adb "shell settings delete secure enabled_accessibility_services"
+adb "shell am force-stop app.bluebox.home.debug"
+adb "shell run-as app.bluebox.home.debug rm -f shared_prefs/remote_keys.xml"
+adb "shell am start -n app.bluebox.home.debug/app.bluebox.home.HomeActivity"
+wait-for "Продолжить просмотр" 15
+tap-text "^Настройки$"
+wait-for "Настройки Blue Box Home" 10
+tap-text "Настройки Blue Box Home"
+wait-for "Фон карточки" 10
+tap-text "Кнопки пульта"
+wait-for "Распознавание" 10
+expect-text "Пока пусто"
+# без сервиса экран сам видит обычные кнопки: красная и «пуск/пауза» появляются в списке
+keys "PROG_RED PLAY"
+wait-for "Красная" 5
+expect-text "Пуск/пауза"
+expect-text "Последнее нажатие: Пуск/пауза"
+shot keys-list-noservice
+# обучение без сервиса: карточка «новая кнопка»; удержание «Назад» из input не послать — выходим по тайм-ауту
+tap-text "Обучение"
+wait-for "Нажмите кнопку на пульте" 5
+keys "PROG_GREEN PROG_RED"
+wait-for "УЖЕ В СПИСКЕ" 8
+expect-text "За сеанс: 2, новых 1"
+expect-text "Зелёная"
+expect-text "Сервис выключен"
+shot keys-learn-noservice
+wait-for "Цветные" 15
+expect-text "Зелёная"
+# сервис включён: во время обучения кнопка с пульта записывается сервисом и съедается (экран не реагирует).
+# `input keyevent` идёт в обход фильтра доступности, поэтому жмём «Синюю» на виртуальном пульте (uinput, как настоящий).
+# «Домой» на эмуляторе Android TV 16 система забирает раньше сервиса, поэтому её здесь не проверяем (docs/remote-keys.md).
+adb "push scripts/scenarios/remote-keys-blue.json /data/local/tmp/remote-keys-blue.json"
+adb "shell settings put secure enabled_accessibility_services app.bluebox.home.debug/app.bluebox.home.data.RemoteKeyService"
+adb "shell settings put secure accessibility_enabled 1"
+wait 2
+keys "BACK"
+wait-for "Фон карточки" 10
+tap-text "Кнопки пульта"
+wait-for "Распознавание" 10
+expect-text "Видит все кнопки пульта"
+tap-text "Обучение"
+wait-for "Нажмите кнопку на пульте" 5
+expect-no-text "Сервис выключен"
+adb "shell uinput /data/local/tmp/remote-keys-blue.json"
+wait-for "Синяя" 8
+expect-text "НОВАЯ КНОПКА"
+expect-text "BB Test Remote"
+shot keys-learn-service
+wait-for "Цветные · 3|ЦВЕТНЫЕ · 3" 15
+expect-no-crash
+adb "shell settings delete secure enabled_accessibility_services"

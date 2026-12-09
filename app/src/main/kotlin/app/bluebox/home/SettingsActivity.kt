@@ -61,6 +61,12 @@ class SettingsActivity : Activity() {
             Prefs.setBackdrop(this, !Prefs.backdrop(this)); render()
         }
 
+        section(getString(R.string.keys_title))
+        row(getString(R.string.keys_title), getString(R.string.keys_settings_hint),
+            getString(R.string.keys_count, app.bluebox.home.data.RemoteKeyStore.all(this).size)) {
+            startActivity(android.content.Intent(this, RemoteKeysActivity::class.java))
+        }
+
         section(getString(R.string.sec_notifications))
         row(getString(R.string.notice_access), null, onOff(NotificationFeed.hasAccess(this))) { apps.notificationAccess() }
         row(getString(R.string.ongoing_title), getString(R.string.ongoing_hint),
