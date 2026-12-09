@@ -11,10 +11,10 @@
 | Только тесты | `powershell -File scripts/verify.ps1 -Only ":app:testDebugUnitTest"` |
 | Эмулятор | `scripts/tv.ps1` (`emu`, `install-home`, `start-home`, `home-tour`, `home-grant`, `home-shot`, `scenario scripts/scenarios/m6-home-smoke.txt`) |
 | Диагностика реального ТВ | `scripts/tv.ps1 -Device tv -AllowRealTv [-Variant release] <start-home\|home-tour\|keys\|shot\|record\|focus\|log\|adb "shell dumpsys …">` |
-| Слить PR после зелёного CI и выпустить релиз | `powershell -File scripts/merge-pr.ps1 -Pr <N>` |
-| Релиз вручную | `powershell -File scripts/release.ps1 -Bump patch -Tag -Push` |
+| Слить PR (гейт: ветка содержит main + зелёный verify) и выпустить релиз | `powershell -File scripts/merge-pr.ps1 -Pr <N>` |
+| Релиз вручную (без `-Publish` — сухой прогон) | `powershell -File scripts/release.ps1 -Bump patch -Publish` |
 
-Полный список подкоманд — `scripts/tv.ps1 help`. CI (`.github/workflows/ci.yml`) гоняет `:app:testDebugUnitTest` на каждом PR; тег `vX.Y.Z` запускает `release.yml`.
+Полный список подкоманд — `scripts/tv.ps1 help`. GitHub Actions не тратим: проверка и релиз локальные. `release.ps1` собирает подписанный APK во временном worktree (ключи — `%USERPROFILE%\.bluebox-release\release-env.ps1` или `BLUEBOX_RELEASE_ENV`), ставит тег и публикует GitHub Release через `gh`. `.github/workflows/release.yml` остался только запасным, ручным запуском от тега.
 
 ## Окружение (`scripts/env.ps1`)
 Тулчейн лежит вне репозитория; пути задаются переменными. Личные значения (пути, `BLUEBOX_TV` — host:port реального ТВ) можно держать в `%USERPROFILE%\.bluebox-home.ps1`: `env.ps1` подключает его первым, а хук защиты ТВ берёт оттуда адрес.
