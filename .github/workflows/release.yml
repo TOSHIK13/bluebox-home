@@ -1,9 +1,11 @@
 name: release
 
-# Tag v0.2.1 -> signed APK + checksum + GitHub Release. A tag with a suffix (v0.3.0-beta.1) is a pre-release.
+# Fallback only. Releases are built and published locally by scripts/release.ps1 (scripts/merge-pr.ps1 after a merge), so
+# that no GitHub Actions minutes are spent; a pushed tag no longer starts this workflow.
+# Manual run: Actions -> release -> Run workflow, "Use workflow from" = the tag (v0.2.1) -> signed APK + checksum + GitHub Release.
+# A tag with a suffix (v0.3.0-beta.1) is a pre-release.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,6 +22,7 @@ jobs:
       - name: Version from tag
         id: ver
         run: |
+          case "$GITHUB_REF" in refs/tags/v*) ;; *) echo "Run it from a tag (v*), not $GITHUB_REF"; exit 1;; esac
           tag="${GITHUB_REF_NAME}"
           name="${tag#v}"
           base="${name%%-*}"

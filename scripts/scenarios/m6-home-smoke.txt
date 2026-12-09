@@ -1,6 +1,6 @@
 ﻿# M6-H2: Blue Box Home (:app) - смоук главного экрана на эмуляторе.
 # Предусловие: debug-APK поставлен вручную (`gradlew :app:assembleDebug`, затем adb -s emulator-NNNN install -r app/build/outputs/apk/debug/app-debug.apk);
-# `tv.ps1 install` для Home не годится, ставьте `install-home`. Свои строки Watch Next кладёт debug-seed (4 шт., четвёртая на 98% и скрыта).
+# или `tv.ps1 install-home` (сценарий сам ставит debug-APK на чистый эмулятор). Свои строки Watch Next кладёт debug-seed (4 шт., четвёртая на 98% и скрыта).
 # Строки чужих приложений лаунчер без привилегий не видит - это проверяется отдельно, см. docs/plan.md.
 adb "shell am force-stop app.bluebox.home.debug"
 adb "shell am broadcast -a app.bluebox.home.SEED -n app.bluebox.home.debug/app.bluebox.home.SeedReceiver"
