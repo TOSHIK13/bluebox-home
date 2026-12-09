@@ -34,6 +34,7 @@
 - `docs/research/launcher-features.md` — что есть в лаунчерах Android TV.
 - `docs/research/launcher-android-tv.md` — проверки на реальном ТВ, что можно читать у других приложений.
 - `docs/design/` — макеты экрана.
+- `docs/remote-keys.md` — кнопки пульта: распознавание, обучение, план назначения действий (сценарий `scripts/scenarios/remote-keys.txt`).
 
 ## Лицензия
 MIT, см. LICENSE.
