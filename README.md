@@ -9,9 +9,12 @@
 |---|---|
 | Unit-тесты + debug-APK | `powershell -File scripts/verify.ps1` |
 | Только тесты | `powershell -File scripts/verify.ps1 -Only ":app:testDebugUnitTest"` |
-| Эмулятор/ТВ | `scripts/tv.ps1` (`install-home`, `start-home`, `home-grant`, `home-shot`, `scenario scripts/scenarios/m6-home-smoke.txt`) |
+| Эмулятор | `scripts/tv.ps1` (`emu`, `install-home`, `start-home`, `home-tour`, `home-grant`, `home-shot`, `scenario scripts/scenarios/m6-home-smoke.txt`) |
+| Диагностика реального ТВ | `scripts/tv.ps1 -Device tv -AllowRealTv [-Variant release] <start-home\|home-tour\|keys\|shot\|record\|focus\|log\|adb "shell dumpsys …">` |
+| Слить PR после зелёного CI и выпустить релиз | `powershell -File scripts/merge-pr.ps1 -Pr <N>` |
+| Релиз вручную | `powershell -File scripts/release.ps1 -Bump patch -Tag -Push` |
 
-Подкоманды `build`, `install`, `reset-app` и сценарии приложения Blue Box унаследованы из его репозитория и для Home не годятся.
+Полный список подкоманд — `scripts/tv.ps1 help`. CI (`.github/workflows/ci.yml`) гоняет `:app:testDebugUnitTest` на каждом PR; тег `vX.Y.Z` запускает `release.yml`.
 
 ## Окружение (`scripts/env.ps1`)
 Тулчейн лежит вне репозитория; пути задаются переменными. Личные значения (пути, `BLUEBOX_TV` — host:port реального ТВ) можно держать в `%USERPROFILE%\.bluebox-home.ps1`: `env.ps1` подключает его первым, а хук защиты ТВ берёт оттуда адрес.
@@ -24,7 +27,7 @@
 Нет JDK/SDK — `verify.ps1` выходит с кодом 2 «ПРОБЛЕМА ОКРУЖЕНИЯ». В worktree `local.properties` копируется из основного чекаута.
 
 ## Защита реального ТВ
-`scripts/hooks/guard-real-tv.ps1` подключён как PreToolUse-hook в `.claude/settings.json`: `adb` только с `-s emulator-NNNN`; на ТВ разрешены лишь `install-home`, `start-home`, `stop-home`, `home-tour` через `tv.ps1 -Device tv -AllowRealTv -Variant beta` по команде владельца.
+`scripts/hooks/guard-real-tv.ps1` подключён как PreToolUse-hook в `.claude/settings.json` (тест: `python scripts/hooks/guard-real-tv.test.py`): `adb` только с `-s emulator-NNNN`; на ТВ — только диагностика через `tv.ps1 -Device tv -AllowRealTv` по запросу владельца, установка запрещена (релиз владелец ставит сам из GitHub Release).
 
 ## Документы
 - `docs/plan.md` — план и решения по лаунчеру.
